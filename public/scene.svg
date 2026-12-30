@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9478d8"/><stop offset=".62" stop-color="#ff9785"/><stop offset="1" stop-color="#ffc887"/></linearGradient><linearGradient id="water" x2="0" y2="1"><stop stop-color="#ffa67f"/><stop offset="1" stop-color="#803a92"/></linearGradient><filter id="grain"><feTurbulence baseFrequency=".52" numOctaves="3"/></filter></defs>
+<path fill="url(#sky)" d="M0 0H900V500H0z"/><circle cx="555" cy="208" r="108" fill="#fff2ba"/>
+<path fill="#db657b" d="M0 245L170 115 340 245 390 212 520 276 730 171 900 240V340H0"/>
+<path fill="#954380" d="M0 138L120 211 180 199 380 276 492 300 680 250 900 105V350H0"/>
+<path fill="url(#water)" d="M0 294H900V500H0z"/>
+<path stroke="#ffdb9f" stroke-width="4" d="M458 299h185m-155 10h117m-122 13h162m-130 11h78m-85 13h106m-91 18h60m-52 17h63m-48 24h32"/>
+<path fill="#472759" d="M0 158L120 226 230 281 432 321 121 344 0 370M900 147L804 220 740 275 627 311 900 326"/>
+<path fill="#241c43" d="M0 242L174 360 305 399 100 424 390 480 450 500H0M900 285L785 350 680 377 812 389 610 460 500 500H900"/>
+<path filter="url(#grain)" opacity=".19" d="M0 0H900V500H0z"/></svg>

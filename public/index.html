@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>CanvasMind — Creative studio</title
+  ><link rel="stylesheet" href="/style.css" />
+  <body>
+    <header>
+      <button id="menu" aria-label="Open chat history">☰</button
+      ><strong><i>✳︎</i> CanvasMind</strong
+      ><span class="crumb"> /　Creative studio</span
+      ><span id="mode">Connecting</span><button id="new">＋ New chat</button>
+    </header>
+    <aside>
+      <div class="row">
+        <b>Chat history</b
+        ><button id="close" aria-label="Close history">×</button>
+      </div>
+      <nav></nav>
+      <button id="clear">Clear local history</button>
+    </aside>
+    <main>
+      <div id="chat">
+        <section>
+          <div id="home">
+            <div class="logo">✳︎</div>
+            <h1>What do you want<br />to <em>create?</em></h1>
+            <p>
+              Describe a new scene or try an edit on the mountain lake in your
+              canvas.
+            </p>
+            <div id="ideas">
+              <button
+                id="film"
+                data-prompt="A tranquil alpine lake at dusk, shimmering pink reflections, slow ripples across the lake, still mountains, cinematic landscape"
+              >
+                <i>▷</i> Animate this landscape <span>↗</span>
+              </button>
+              <button data-prompt="Make it cinematic">
+                <i>✧</i> Give it a cinematic look <span>↗</span></button
+              ><button data-prompt="Crop to 16:9 and make it warmer">
+                <i>▭</i> Make a golden panorama <span>↗</span></button
+              ><button data-prompt="Create an image">
+                <i>＋</i> Generate a new image <span>↗</span>
+              </button>
+            </div>
+          </div>
+          <article aria-live="polite"></article>
+        </section>
+        <footer>
+          <form id="compose">
+            <div id="attachment"></div>
+            <textarea
+              aria-label="Creative request"
+              maxlength="4000"
+              placeholder="Ask a question or describe an edit…"
+              rows="2"
+              required
+            ></textarea>
+            <div class="bar">
+              <button type="button" id="attach">＋ Attach</button
+              ><input
+                hidden
+                type="file"
+                accept="image/png,image/jpeg,image/webp,video/mp4,video/webm"
+              /><select id="policy" aria-label="Conversation mode">
+                <option value="auto">Auto</option>
+                <option value="video">Video</option>
+                <option value="ask">Ask only</option></select
+              ><button id="send" aria-label="Send request">↑</button>
+            </div>
+          </form>
+          <div id="note"></div>
+        </footer>
+      </div>
+      <div class="studio">
+        <div class="tools">
+          <b>Canvas</b><span id="dimensions"></span
+          ><button id="compare" disabled>◧ Compare</button
+          ><button id="download">↓ Download</button>
+        </div>
+        <div class="stage">
+          <div id="frame">
+            <img id="preview" alt="Selected version" /><img
+              hidden
+              id="before"
+              alt="Before edit"
+            /><input
+              hidden
+              id="split"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="Before and after split"
+            />
+          </div>
+          <video id="player" hidden muted loop playsinline controls></video>
+          <div id="progress" hidden></div>
+        </div>
+        <div class="tray">
+          <div class="row">
+            <small>VERSIONS</small><span id="selection"></span>
+          </div>
+          <div id="versions"></div>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
