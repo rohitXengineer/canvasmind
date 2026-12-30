@@ -1,6 +1,10 @@
 # CanvasMind • Rohit Kumar
 
-**V1** — Version selection, before/after slider, guided edits, prompt-guided image-to-video clips, prompt to image, reference images, follow-up variations, local chat history and downloads. Qwen2.5 1.5B handles chat and tool selection. Sharp edits images and Tiny-SD generates new scenes. Separate experimental fal Agent SDK adapter for streaming, questions, approvals, recovery and image/video results. **Live fal execution unverified.** Choose any earlier result for edits. Local generation bypasses fal and needs GoStudio's approval as a substitute.
+**V1** — [Open the review studio](https://canvasmind-rohit-review.litheravioli512.chatgpt.site) · [Walkthrough](demo/Studio.mp4) · [One-page write-up](WRITEUP.md)
+
+Sign in with the reviewer credentials supplied by email. Select **Refine prompt with Agent** for help, or choose **Generate image**, enter a brief and press **Send**. Edit the result with a follow-up such as “Make the cup sage green.” Choose V1 or V2 to compare. Original and Edit show saved examples without using credits.
+
+The hosted build uses the fal Agent SDK for prompt planning. Media calls go through the fal client queue with server-selected endpoints. Verified outputs from the live API are [FLUX Schnell](demo/cobalt.jpg) and [Nano Banana 2.1 edit](demo/sage.jpg). The hosted review is image-only. The older local desktop prototype below also supports offline tools, video and a separate experimental streaming mode.
 
 **V2**, in order
 
@@ -8,7 +12,11 @@
 2. Add masks so creators can change a region without changing the rest.
 3. Add private synced history so users can switch devices without losing work.
 
-## Image-to-video quick start
+## Hosted build
+
+Use Node 24 and run `npm ci`, `npm test`, then `npm install --no-save esbuild` and `PATH="$PWD/node_modules/.bin:$PATH" bash hosted/build.sh`. Serve dist/server/index.js as a Worker ES module. Set FAL_KEY and REVIEW_PASSWORD as encrypted server bindings. The reviewer ID is reviewer. Never expose these bindings to the browser. Sessions last one hour. fal requests are disabled after 6 January 2027 IST. Limits are per Worker instance. The walkthrough uses saved live outputs for the media comparison.
+
+## Optional local image-to-video quick start
 
 On a 64-bit Windows PC with Node 24 and Python 3.12 installed, extract the archive and double-click **Video-Windows.cmd**. Keep the terminal open. Open http://127.0.0.1:3000 and click **Animate this landscape**. Edit the suggested prompt, or type your own and choose **Video** in the mode selector. Press Send.
 

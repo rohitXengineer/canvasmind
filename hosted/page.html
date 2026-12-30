@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CanvasMind • Creative studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101113;color:#f5f4ef;font:15px/1.5 system-ui}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:72px;padding:0 4%;border-bottom:1px solid #333;font-size:20px;letter-spacing:-.6px}b{color:#cabeff}small,label{font-size:13px;color:#b6b6be}main{width:92%;max-width:1320px;margin:4vh auto;display:grid;grid-template-columns:40% 56%;gap:4%;align-items:center}h1{font:500 clamp(32px,4vw,58px)/1.06 Georgia;margin:14px 0 22px}section{padding:4%}figure{margin:0;background:#1d1e22;padding:14px;border-radius:22px}img{display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:14px}footer{padding:13px 5px 0}input,textarea,button,select,a{font:inherit;border-radius:10px;border:1px solid #414249;background:#232429;color:inherit;padding:11px 15px}input,textarea{display:block;width:100%;margin:6px 0 18px}button,a,select{cursor:pointer;font-size:14px;text-decoration:none}button:hover,a:hover{border-color:#cabeff}button:disabled{opacity:.5}form>button,.go{background:#cabeff;color:#19132e;font-weight:600}form>button{width:100%}p{color:#ccc}#log{max-height:22vh;overflow:auto;white-space:pre-wrap;margin:15px 0}#log div{background:#222328;padding:12px;border-radius:12px;margin-bottom:8px}#notice{color:#e0ccff;min-height:24px}textarea{resize:vertical} [hidden]{display:none!important}@media(max-width:760px){main{grid-template-columns:100%;margin:12px auto;gap:12px}img{max-height:45vh}section{padding:6px}.row{flex-wrap:wrap}}
+</style>
+<header><strong><b>✳</b> CanvasMind</strong><small id="badge">Private review • Image studio</small><button id="out" hidden>Sign out</button></header>
+<main><section><form id="login"><small>REVIEW ACCESS</small><h1>Welcome to<br>CanvasMind.</h1><label>Login ID<input id="user" required autocomplete="username"></label><label>Password<input type="password" id="pass" required autocomplete="current-password"></label><button>Open studio →</button></form>
+<div id="studio" hidden><small>✳ &nbsp; FAL CREATIVE AGENT</small><h1>What shall we<br>make today?</h1><div id="log"></div>
+<div class="row"><select id="mode"><option value="create">Generate image</option><option value="edit">Edit selected image</option><option value="plan">Refine prompt with Agent</option></select><button id="reset">New chat</button></div>
+<textarea id="brief" rows="4" maxlength="900" placeholder="Describe your idea or the change you want…"></textarea><div class="row"><button id="idea">Try cup brief</button><button class="go" id="send">Send ↗</button></div><p><small>Each request uses limited review credits. Compare the saved example for free.</small></p></div><div id="notice" role="status"></div></section>
+<figure><img id="art" alt="Canvas preview" src="COBALT_IMG"><footer><small id="caption">Saved fal example</small><div class="row" id="versions"></div></footer></figure></main>
+<script>
+const $=id=>document.getElementById(id), blue=$('art').src,green='SAGE_IMG'
+const say=t=>$('notice').textContent=t
+let images=[],messages=[],selected=''
+function show(url,label){$('art').src=url;$('caption').textContent=label;selected=url.startsWith('https:')?url:''}
+function version(url,label){const b=document.createElement('button');b.textContent=label;b.onclick=()=>show(url,label);$('versions').append(b)}
+function message(t){const d=document.createElement('div');d.textContent=t;$('log').append(d);$('log').scrollTop=$('log').scrollHeight}
+function restore(){
+ $('versions').replaceChildren();$('log').replaceChildren();selected=''
+ version(blue,'Original');version(green,'Edit');show(blue,'Saved fal example')
+ for(const t of messages)message(t)
+ images.forEach((url,i)=>{version(url,'V'+(i+1));show(url,'V'+(i+1))})
+}
+async function api(body){
+ const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,session:sessionStorage.getItem("cm")})})
+ const j=await r.json();if(j.session)sessionStorage.setItem("cm",j.session);if(!r.ok){if(r.status===401){sessionStorage.removeItem('cm');openStudio(false)};throw Error(j.error)}return j
+}
+function openStudio(ok){
+ $('login').hidden=ok;$('studio').hidden=$('out').hidden=!ok;$('pass').value='';say('')
+ const history=ok?JSON.parse(sessionStorage.getItem('studio')||'{}'):{}
+ images=history.images||[];messages=history.messages||[];restore()
+}
+$('login').onsubmit=async e=>{e.preventDefault();try{await api({action:'login',user:$('user').value,password:$('pass').value});openStudio(true)}catch(e){say(e.message)}}
+$('out').onclick=async()=>{await api({action:'logout'});sessionStorage.clear();openStudio(false)}
+$('reset').onclick=()=>{sessionStorage.removeItem('studio');$('brief').value='';$('mode').value='create';openStudio(true)}
+$('idea').onclick=()=>{$('brief').value=$('mode').value==='edit'?'Change the cup glaze to sage green. Keep the handle, shadows, background and composition unchanged.':'Create one square editorial product photograph of a matte cobalt blue ceramic coffee cup with a curved handle on a peach plinth, soft diagonal shadows, warm beige studio backdrop, no text.'}
+$('send').onclick=async()=>{
+ const text=$('brief').value.trim(),mode=$('mode').value
+ if(!text)return say('Enter a brief first.')
+ if(mode==='edit'&&!selected)return say('Generate an image first, then select its version.')
+ const controls=['send','mode','reset','out','idea','brief'];controls.forEach(id=>$(id).disabled=true)
+ try{
+ message(text);say('Connecting to fal…')
+ const job=await api({action:'run',text,mode,image:selected})
+ for(let i=0;i<90;i++){
+ say((mode==='plan'?'Refining the prompt':mode==='create'?'Generating with FLUX Schnell':'Editing with Nano Banana')+' · '+(2*i)+'s')
+ await new Promise(r=>setTimeout(r,2000))
+ const r=await api({...job,action:'status'})
+ if(r.waiting)continue
+ messages.push(text)
+ if(r.image){images.push(r.image);messages.push('Version '+images.length+' is ready.');$('mode').value='edit';$('brief').value=''}
+ else{messages.push(r.text);$('brief').value=r.text;$('mode').value='create'}
+ sessionStorage.setItem('studio',JSON.stringify({images,messages}));restore();say('');return
+ }
+ say('The task is still pending. Check fal before retrying.')
+ }catch(e){say(e.message)}finally{controls.forEach(id=>$(id).disabled=false)}
+}
+restore();api({action:'session'}).then(()=>openStudio(true)).catch(()=>{})
+</script></html>

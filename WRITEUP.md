@@ -1,18 +1,21 @@
-# CanvasMind | Product engineering decisions
-Rohit Kumar · GoStudio.ai
+# CanvasMind | Product decisions
+Rohit Kumar · Product Engineering Intern
 
-**V1** — A split canvas, guided edits, version comparison, image generation, image variations, five-second video exports, chat history and downloads. Tiny-SD runs locally. The separate fal Agent SDK path implements streamed responses, approvals, questions, reconnect and image/video display. Its live behavior still needs verification with credits.
+**V1** — A login-protected image studio with Agent prompt refinement, single-image generation, targeted edits and selectable versions in the current tab.
 
-**V2** — 1. Show estimated costs to avoid surprises. 2. Add masks to protect parts of an image. 3. Sync private projects for people who change devices.
+**V2**, in priority order
 
-### The first two minutes
-A blank prompt can leave a new creator wondering what to type. The studio opens on an editable landscape. The local Qwen model can propose creative directions and interpret a follow-up like “apply the second one.” Ask only lets a creator brainstorm without changing the canvas. Auto uses a validated tool plan. It can follow a selected version, combine light and crop changes, and restore an earlier version. A slider reveals the difference before download. Sharp handles predictable edits so users avoid waiting for a diffusion model on each turn.
+1. Recover unfinished jobs after refresh so a lost connection does not lead to duplicate requests.
+2. Add masks so creators can protect details such as product labels.
+3. Sync saved projects privately so reviewers can resume on another device.
 
-### Where I spent the time
-The first useful loop is create, inspect and refine. I prioritized visible task states, error recovery and an explicit download over account setup or a model catalog. The local option addresses the cost of experimenting. It produces small images and takes the latest picture as a reference. Qwen can miss references and has no direct vision input. Video mode takes the selected image and a motion prompt. Pure text generation produced repeated patterns on the CPU test machine, so the AnimateDiff worker anchors the frames to an existing composition. Interpolating 12 AI frames keeps compute down. The five-second export adds a gentle camera turn and simulated ripples for lake scenes. The sample mode is clearly labeled because a fixed illustration cannot validate generation.
+## Who I built for
+Imagine a seller comparing two glaze colors for a product listing. A fresh generation can change the light and framing along with the color. Selecting the original image as the source for an edit makes it much easier to judge the change.
 
-### What I learned
-The SDK streams complete snapshots. Appending every snapshot would repeat text. Replacing the current reply keeps one coherent message. A response ID lets the app reconnect to a task, while a conversation ID ties a new request to earlier work. Confusing the two risks starting another billable task after a network interruption.
+## Why the workflow works this way
+A first-time user can compare two saved outputs before spending any credits. They can develop a brief with the fal Agent SDK, inspect the proposed prompt and explicitly start generation. FLUX Schnell produces the first image. The Google editing endpoint receives the selected image and the requested change. A new version leaves the original available for comparison.
 
-### Review boundary
-The browser and adapter can be tested without an account. A real fal run is still needed to confirm the assignment's required provider path. I would ask for test credits before relying on it in a demo.
+I kept the hosted experience image-only and limited the queue to two approved endpoints. The model choice stays on the server. The local experiments with Qwen and video remain separate. This keeps installation and video compute out of the review flow.
+
+## What I learned
+Testing a blue ceramic cup and a sage-green edit showed that a useful comparison needs stable shadows and framing. Both results were 1024 × 1024. The edit preserved the composition well, although the color change also affected the highlights. Separating the planning step from the generation request makes it clear when a user is about to use credits. The per-instance request limit is a prototype safeguard. A shared quota would be essential before opening this to more users.
